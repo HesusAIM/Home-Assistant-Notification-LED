@@ -1,0 +1,81 @@
+alias: Notif LED - apply state
+description: Sets the LED color and effect based on sensor.notification_led_state.
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: sensor.notification_led_state
+  - trigger: homeassistant
+    event: start
+  - trigger: state
+    entity_id: light.notification_led
+    from: unavailable
+  # Optional: refresh the LED when you come home (only needed with the condition below)
+  # - trigger: state
+  #   entity_id: person.your_name
+  #   to: home
+
+# Optional: only update the LED while you are at home.
+# Replace person.your_name with your own person entity, or delete this block.
+# conditions:
+#   - condition: state
+#     entity_id: person.your_name
+#     state: home
+
+actions:
+  - delay: "00:00:02"
+  - variables:
+      s: "{{ states('sensor.notification_led_state') }}"
+  - choose:
+      # Failed login / IP ban: blinking red
+      - conditions:
+          - condition: template
+            value_template: "{{ s == 'login' }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: light.notification_led
+            data:
+              rgb_color: [255, 0, 0]
+              brightness_pct: 50
+              effect: Strobe
+      # Repair: breathing orange
+      - conditions:
+          - condition: template
+            value_template: "{{ s == 'repair' }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: light.notification_led
+            data:
+              rgb_color: [255, 140, 0]
+              brightness_pct: 50
+              effect: Pulse
+      # Notification: solid yellow
+      - conditions:
+          - condition: template
+            value_template: "{{ s == 'notification' }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: light.notification_led
+            data:
+              rgb_color: [255, 200, 0]
+              brightness_pct: 80
+              effect: None
+      # Update: solid blue
+      - conditions:
+          - condition: template
+            value_template: "{{ s == 'update' }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: light.notification_led
+            data:
+              rgb_color: [0, 80, 255]
+              brightness_pct: 80
+              effect: None
+    # Nothing pending: off
+    default:
+      - action: light.turn_off
+        target:
+          entity_id: light.notification_led
