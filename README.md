@@ -22,6 +22,7 @@ The 3D-printable case is on MakerWorld: **[link to your MakerWorld model]**
 - WS2812B ECO LED strip, 16 LEDs
 - Thin wire (28 AWG is fine)
 - USB-C cable and a USB power supply
+- One M2.5x5 screw
 
 ## Wiring
 
