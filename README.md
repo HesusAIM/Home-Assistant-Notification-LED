@@ -12,7 +12,7 @@ A small ESPHome-powered light that shows what Home Assistant wants from you, at 
 
 If several things are pending at once, the most important one wins, in the order above.
 
-The 3D-printable case is on MakerWorld: **[link to your MakerWorld model]**
+The 3D-printable case is on MakerWorld: **[https://makerworld.com/en/models/3954070-home-assistant-notification-led]**
 
 ---
 
