@@ -1,0 +1,18 @@
+alias: Notif LED - track notifications
+description: Turns the login/generic helpers on and off as persistent notifications appear and get dismissed.
+mode: queued
+triggers:
+  - trigger: persistent_notification
+    update_type:
+      - added
+      - removed
+actions:
+  - variables:
+      nid: "{{ trigger.notification.notification_id }}"
+      is_added: "{{ trigger.update_type == 'added' }}"
+      helper: >
+        {{ 'input_boolean.notif_login' if nid in ['http-login', 'ip-ban']
+           else 'input_boolean.notif_generic' }}
+  - action: "input_boolean.turn_{{ 'on' if is_added else 'off' }}"
+    target:
+      entity_id: "{{ helper }}"
