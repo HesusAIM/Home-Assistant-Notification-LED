@@ -1,0 +1,64 @@
+esphome:
+  name: ha-notification-led
+  friendly_name: HA Notification LED
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    advanced:
+      flash_chip: generic
+
+logger:
+
+# The ESPHome dashboard adds an encryption key here when you create the device.
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: true
+  # Optional: uncomment and adjust for a static IP
+  # manual_ip:
+  #   static_ip: 192.168.1.50
+  #   gateway: 192.168.1.1
+  #   subnet: 255.255.255.0
+  # Optional: many C3 SuperMini boards have a weak antenna.
+  # If Wi-Fi keeps dropping, uncomment this:
+  # output_power: 8.5dB
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: notif_led
+    name: "Notification LED"
+    pin: GPIO3
+    num_leds: 16
+    chipset: WS2812
+    channel_colors: GRB
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 300ms
+    effects:
+      # Used for repairs (smooth breathing)
+      - pulse:
+          name: "Pulse"
+          transition_length: 1s
+          update_interval: 1s
+          min_brightness: 50%
+          max_brightness: 100%
+      # Used for failed logins (hard red blink)
+      - strobe:
+          name: "Strobe"
+          colors:
+            - state: true
+              brightness: 100%
+              red: 100%
+              green: 0%
+              blue: 0%
+              duration: 1000ms
+              transition_length: 0s
+            - state: false
+              duration: 1000ms
+              transition_length: 0s
