@@ -1,0 +1,28 @@
+# Add this to configuration.yaml.
+# If you already have a "template:" key, put the "- triggers:" block under
+# your existing one instead of adding a second "template:" line.
+
+template:
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+      - trigger: state
+        entity_id:
+          - input_boolean.notif_login
+          - input_boolean.notif_generic
+      - trigger: homeassistant
+        event: start
+    sensor:
+      - name: "Notification LED State"
+        state: >
+          {% set ns = namespace(updates=0) %}
+          {% for u in states.update | selectattr('state', 'eq', 'on') %}
+            {% if (u.attributes.supported_features | int(0)) | bitwise_and(1) %}
+              {% set ns.updates = ns.updates + 1 %}
+            {% endif %}
+          {% endfor %}
+          {% if is_state('input_boolean.notif_login', 'on') %}login
+          {% elif issues().values() | rejectattr('dismissed_version') | list | count > 0 %}repair
+          {% elif is_state('input_boolean.notif_generic', 'on') %}notification
+          {% elif ns.updates > 0 %}update
+          {% else %}none{% endif %}
