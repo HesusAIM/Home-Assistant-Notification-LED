@@ -1,0 +1,11 @@
+alias: Notif LED - reset on startup
+description: Persistent notifications don't survive a restart, so the helpers are reset too.
+triggers:
+  - trigger: homeassistant
+    event: start
+actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id:
+        - input_boolean.notif_login
+        - input_boolean.notif_generic
